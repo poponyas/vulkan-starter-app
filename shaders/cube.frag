@@ -2,9 +2,10 @@
 
 layout(location = 0) in vec3 world_position;
 layout(location = 1) in vec3 world_normal;
+layout(location = 2) in vec2 uv;
 layout(location = 0) out vec4 out_color;
 
-layout(set = 0, binding = 0, std140) uniform GlobalUniforms {
+layout(set = 0, binding = 0, std140) uniform ModelUniforms {
     mat4 model;
     mat4 view_projection;
     mat4 normal_matrix;
@@ -12,11 +13,13 @@ layout(set = 0, binding = 0, std140) uniform GlobalUniforms {
     vec4 light_direction;
     vec4 light_color;
     vec4 ambient_color;
-    vec4 albedo;
     vec4 specular;
 } globals;
 
+layout(set = 0, binding = 1) uniform sampler2D albedo_texture;
+
 void main() {
+    vec3 albedo = texture(albedo_texture, uv).rgb;
     vec3 N = normalize(world_normal);
     vec3 L = -globals.light_direction.xyz;
     vec3 view_direction = globals.camera_position.xyz - world_position;
@@ -26,8 +29,8 @@ void main() {
     float diffuse = max(dot(N, L), 0.0);
     float specular = diffuse > 0.0
         ? pow(max(dot(N, H), 0.0), globals.specular.w) : 0.0;
-    vec3 ambient = globals.ambient_color.rgb * globals.ambient_color.w * globals.albedo.rgb;
+    vec3 ambient = globals.ambient_color.rgb * globals.ambient_color.w * albedo;
     vec3 light = globals.light_color.rgb * globals.light_color.w;
-    vec3 color = ambient + light * (globals.albedo.rgb * diffuse + globals.specular.rgb * specular);
+    vec3 color = ambient + light * (albedo * diffuse + globals.specular.rgb * specular);
     out_color = vec4(color, 1.0);
 }

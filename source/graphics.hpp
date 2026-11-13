@@ -9,10 +9,20 @@ struct Buffer {
     VmaAllocation allocation = VK_NULL_HANDLE;
 };
 
+struct Texture {
+    VkImage image = VK_NULL_HANDLE;
+    VmaAllocation allocation = VK_NULL_HANDLE;
+    VkImageView view = VK_NULL_HANDLE;
+    VkSampler sampler = VK_NULL_HANDLE;
+};
+
 void check(VkResult result, const char* operation);
-Buffer createBuffer(VkDeviceSize size, VkBufferUsageFlags usage);
-void writeBuffer(const Buffer& buffer, const void* data, VkDeviceSize size);
+Buffer createBuffer(VkDeviceSize size, VkBufferUsageFlags usage, bool device_local = false);
+void writeBuffer(const Buffer& buffer, const void* data, VkDeviceSize size, VkDeviceSize offset = 0);
+Buffer uploadBuffer(const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
 void destroyBuffer(Buffer& buffer);
+Texture loadTexture(const char* path);
+void destroyTexture(Texture& texture);
 VkShaderModule loadShader(const char* path);
 
 }
