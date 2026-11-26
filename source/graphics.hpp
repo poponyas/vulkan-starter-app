@@ -14,6 +14,7 @@ struct Texture {
     VmaAllocation allocation = VK_NULL_HANDLE;
     VkImageView view = VK_NULL_HANDLE;
     VkSampler sampler = VK_NULL_HANDLE;
+    VkFormat format = VK_FORMAT_UNDEFINED;
 };
 
 void check(VkResult result, const char* operation);
@@ -22,6 +23,7 @@ void writeBuffer(const Buffer& buffer, const void* data, VkDeviceSize size, VkDe
 Buffer uploadBuffer(const void* data, VkDeviceSize size, VkBufferUsageFlags usage);
 void destroyBuffer(Buffer& buffer);
 Texture loadTexture(const char* path);
+Texture createShadowMap(uint32_t size);
 void destroyTexture(Texture& texture);
 VkShaderModule loadShader(const char* path);
 
